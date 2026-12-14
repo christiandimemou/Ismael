@@ -14,8 +14,8 @@ SECRET_KEY = config("SECRET_KEY", default="dev-insecure-change-me")
 DEBUG = config("DEBUG", default=False, cast=bool)
 ALLOWED_HOSTS = config("ALLOWED_HOSTS", default="localhost,127.0.0.1", cast=Csv())
 
-# URL d'administration non standard (cahier des charges §11.3)
-ADMIN_URL = config("ADMIN_URL", default="gestion-ig/")
+# URL d'administration. En production, préférer une URL non standard (cahier des charges §11.3)
+ADMIN_URL = config("ADMIN_URL", default="admin/")
 
 INSTALLED_APPS = [
     "django.contrib.admin",

@@ -1,0 +1,99 @@
+{% extends "admin/index.html" %}
+{% load admin_dashboard %}
+
+{% block coltype %}colM{% endblock %}
+
+{% block content %}
+{% dashboard_stats as st %}
+<div id="content-main" class="pf-dashboard">
+
+  <section class="pf-welcome">
+    <div>
+      <h1>Bonjour {{ user.get_short_name|default:user.get_username }} 👋</h1>
+      <p>Gérez le contenu de votre portfolio : projets, parcours, compétences, articles et messages.</p>
+    </div>
+    <div class="pf-actions">
+      <a class="pf-btn pf-btn-accent" href="{% url 'admin:projects_project_add' %}">＋ Nouveau projet</a>
+      <a class="pf-btn" href="{% url 'admin:blog_article_add' %}">✎ Nouvel article</a>
+      <a class="pf-btn" href="{% url 'admin:core_sitesetting_change' 1 %}">⚙ Profil & paramètres</a>
+    </div>
+  </section>
+
+  {% if not st.has_cv or not st.has_photo or st.unread %}
+  <section class="pf-alerts">
+    {% if st.unread %}<a class="pf-alert pf-alert-info" href="{% url 'admin:contact_contactmessage_changelist' %}?lu__exact=0">✉ Vous avez <strong>{{ st.unread }}</strong> message{{ st.unread|pluralize }} non lu{{ st.unread|pluralize }}.</a>{% endif %}
+    {% if not st.has_cv %}<a class="pf-alert" href="{% url 'admin:core_sitesetting_change' 1 %}">📄 Aucun CV en ligne : le bouton « Télécharger mon CV » est masqué. Ajoutez votre CV (PDF).</a>{% endif %}
+    {% if not st.has_photo %}<a class="pf-alert" href="{% url 'admin:core_sitesetting_change' 1 %}">🖼 Ajoutez une photo professionnelle pour remplacer le monogramme.</a>{% endif %}
+  </section>
+  {% endif %}
+
+  <section class="pf-stats">
+    <a class="pf-stat" href="{% url 'admin:contact_contactmessage_changelist' %}">
+      <span class="pf-stat-label">Messages non lus</span>
+      <span class="pf-stat-value {% if st.unread %}is-hot{% endif %}">{{ st.unread }}</span>
+      <span class="pf-stat-sub">{{ st.to_process }} à traiter · {{ st.messages_total }} au total</span>
+    </a>
+    <a class="pf-stat" href="{% url 'admin:projects_project_changelist' %}">
+      <span class="pf-stat-label">Projets publiés</span>
+      <span class="pf-stat-value">{{ st.projects_published }}<small>/{{ st.projects_total }}</small></span>
+      <span class="pf-stat-sub">{{ st.projects_featured }} mis en avant sur l'accueil</span>
+    </a>
+    <a class="pf-stat" href="{% url 'admin:blog_article_changelist' %}">
+      <span class="pf-stat-label">Articles publiés</span>
+      <span class="pf-stat-value">{{ st.articles_published }}</span>
+      <span class="pf-stat-sub">{{ st.articles_draft }} brouillon{{ st.articles_draft|pluralize }}</span>
+    </a>
+    <a class="pf-stat" href="{% url 'admin:core_sitesetting_change' 1 %}">
+      <span class="pf-stat-label">Téléchargements du CV</span>
+      <span class="pf-stat-value">{{ st.cv_downloads }}</span>
+      <span class="pf-stat-sub">{% if st.has_cv %}CV en ligne{% else %}Aucun CV en ligne{% endif %}</span>
+    </a>
+    <a class="pf-stat" href="{% url 'admin:projects_pvsimulation_changelist' %}">
+      <span class="pf-stat-label">Simulations PV</span>
+      <span class="pf-stat-value">{{ st.simulations }}</span>
+      <span class="pf-stat-sub">affichées sur la page Photovoltaïque</span>
+    </a>
+  </section>
+
+  <div class="pf-columns">
+    <div class="pf-apps">
+      {% include "admin/app_list.html" with app_list=app_list show_changelinks=True %}
+    </div>
+
+    <aside class="pf-side">
+      <div class="pf-card">
+        <h2>Derniers messages</h2>
+        {% if st.recent_messages %}
+        <ul class="pf-msg-list">
+          {% for m in st.recent_messages %}
+          <li>
+            <a href="{% url 'admin:contact_contactmessage_change' m.pk %}">
+              <span class="pf-msg-top"><strong>{{ m.nom }}</strong>{% if not m.lu %}<span class="pf-badge pf-badge-new">Nouveau</span>{% elif not m.traite %}<span class="pf-badge">À traiter</span>{% endif %}</span>
+              <span class="pf-msg-meta">{{ m.get_objet_display }} · {{ m.date|date:"d/m/Y H:i" }}</span>
+            </a>
+          </li>
+          {% endfor %}
+        </ul>
+        {% else %}
+        <p class="pf-muted">Aucun message pour le moment.</p>
+        {% endif %}
+      </div>
+
+      <div class="pf-card">
+        <h2>Raccourcis</h2>
+        <ul class="pf-links">
+          <li><a href="/" target="_blank" rel="noopener">↗ Voir le site</a></li>
+          <li><a href="{% url 'admin:projects_pvsimulation_add' %}">＋ Ajouter une simulation PV</a></li>
+          <li><a href="{% url 'admin:about_experience_add' %}">＋ Ajouter une expérience</a></li>
+          <li><a href="{% url 'admin:about_formation_add' %}">＋ Ajouter une formation / certification</a></li>
+          <li><a href="{% url 'admin:about_skillcategory_changelist' %}">★ Gérer les compétences</a></li>
+          <li><a href="{% url 'admin:services_service_changelist' %}">☰ Gérer les services</a></li>
+        </ul>
+      </div>
+
+    </aside>
+  </div>
+</div>
+{% endblock %}
+
+{% block sidebar %}{% endblock %}

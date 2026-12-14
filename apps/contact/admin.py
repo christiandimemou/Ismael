@@ -3,13 +3,15 @@ import csv
 from django.contrib import admin
 from django.http import HttpResponse
 from django.utils import timezone
+from django.utils.html import format_html
 
 from .models import ContactMessage
 
 
 @admin.register(ContactMessage)
 class ContactMessageAdmin(admin.ModelAdmin):
-    list_display = ["nom", "email", "objet", "date", "lu", "traite"]
+    list_display = ["statut", "nom", "email", "objet", "date", "traite"]
+    list_display_links = ["statut", "nom"]
     list_filter = ["objet", "lu", "traite", "date"]
     search_fields = ["nom", "email", "message"]
     readonly_fields = ["nom", "email", "telephone", "objet", "message", "piece_jointe", "date", "ip_hachee"]
@@ -23,6 +25,14 @@ class ContactMessageAdmin(admin.ModelAdmin):
     def change_view(self, request, object_id, form_url="", extra_context=None):
         ContactMessage.objects.filter(pk=object_id, lu=False).update(lu=True)
         return super().change_view(request, object_id, form_url, extra_context)
+
+    @admin.display(description="Statut", ordering="lu")
+    def statut(self, obj):
+        if not obj.lu:
+            return format_html('<span class="pf-badge pf-badge-new">{}</span>', "Nouveau")
+        if not obj.traite:
+            return format_html('<span class="pf-badge pf-badge-blue">{}</span>', "À traiter")
+        return format_html('<span class="pf-badge pf-badge-ok">{}</span>', "Traité")
 
     @admin.action(description="Marquer comme lu")
     def marquer_lu(self, request, queryset):

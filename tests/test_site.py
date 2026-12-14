@@ -89,9 +89,36 @@ class SiteTests(TestCase):
         site.save()
         self.assertEqual(self.client.get(reverse("blog:list")).status_code, 404)
 
-    def test_admin_url_is_custom(self):
-        self.assertEqual(self.client.get("/admin/").status_code, 404)
+    def test_admin_requires_login(self):
         self.assertEqual(self.client.get(f"/{settings.ADMIN_URL}").status_code, 302)
+        login = self.client.get(f"/{settings.ADMIN_URL}login/")
+        self.assertContains(login, "css/admin.css")
+
+    def test_admin_dashboard_and_pages(self):
+        from django.apps import apps as django_apps
+        from django.contrib.auth.models import User
+        from django.urls import NoReverseMatch
+
+        User.objects.create_superuser("admin-test", "a@example.com", "Mot-de-passe-solide-42")
+        self.client.login(username="admin-test", password="Mot-de-passe-solide-42")
+        home = self.client.get(reverse("admin:index"))
+        self.assertContains(home, "Projets publiés")
+        self.assertContains(home, "Derniers messages")
+        # L'instance unique des paramètres s'ouvre directement en édition
+        r = self.client.get(reverse("admin:core_sitesetting_changelist"))
+        self.assertRedirects(r, reverse("admin:core_sitesetting_change", args=[1]))
+        # Toutes les listes et tous les formulaires d'ajout de l'admin s'affichent
+        for model in django_apps.get_models():
+            meta = model._meta
+            if meta.app_label not in ("core", "about", "projects", "services", "blog", "contact"):
+                continue
+            for view in ("changelist", "add"):
+                try:
+                    url = reverse(f"admin:{meta.app_label}_{meta.model_name}_{view}")
+                except NoReverseMatch:
+                    continue
+                with self.subTest(url=url):
+                    self.assertIn(self.client.get(url).status_code, (200, 302, 403))
 
     # --- Contact -------------------------------------------------------
     def _payload(self, **extra):

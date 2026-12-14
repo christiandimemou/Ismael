@@ -32,10 +32,10 @@ python manage.py createsuperuser
 python manage.py runserver
 ```
 
-- Site : http://127.0.0.1:8000/
-- Administration : http://127.0.0.1:8000/gestion-ig/ (URL non standard, modifiable avec `ADMIN_URL` dans `.env`)
+- Site : http://127.0.0.1:8087/
+- Administration : http://127.0.0.1:8087/admin/ (adresse modifiable avec `ADMIN_URL` dans `.env` ; en production, préférez une adresse non standard)
 
-> Si le port 8000 est déjà pris : `python manage.py runserver 8765`.
+> Le port par défaut est 8087 (`DEV_PORT` dans `.env`). Pour un autre port : `python manage.py runserver 9000`.
 
 ## 2. Structure du projet
 

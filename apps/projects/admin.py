@@ -24,8 +24,10 @@ class ProjectDocumentInline(admin.TabularInline):
 
 @admin.register(Project)
 class ProjectAdmin(admin.ModelAdmin):
-    list_display = ["titre", "categorie", "annee", "mis_en_avant", "anonymise", "publie", "ordre"]
-    list_editable = ["mis_en_avant", "publie", "ordre"]
+    list_display = ["apercu", "titre", "categorie", "annee", "diffusion", "publie", "mis_en_avant"]
+    list_display_links = ["apercu", "titre"]
+    list_editable = ["publie", "mis_en_avant"]
+    list_per_page = 25
     list_filter = ["categorie", "annee", "publie", "mis_en_avant", "anonymise", "outils"]
     search_fields = ["titre", "resume", "contexte"]
     prepopulated_fields = {"slug": ["titre"]}
@@ -41,6 +43,18 @@ class ProjectAdmin(admin.ModelAdmin):
                          "description": "⚠ Vérifiez que les documents sont anonymisés et autorisés "
                                         "à la diffusion avant publication (cahier des charges §15)."}),
     ]
+
+    @admin.display(description="")
+    def apercu(self, obj):
+        if obj.image_couverture:
+            return format_html('<img class="pf-thumb" src="{}" alt="">', obj.image_couverture.url)
+        return format_html('<span class="pf-thumb-empty">{}</span>', "—")
+
+    @admin.display(description="Diffusion", ordering="anonymise")
+    def diffusion(self, obj):
+        if obj.anonymise:
+            return format_html('<span class="pf-badge pf-badge-ok">{}</span>', "✔ Autorisée")
+        return format_html('<span class="pf-badge pf-badge-new">{}</span>', "⚠ À vérifier")
 
     @admin.action(description="Publier les projets sélectionnés")
     def publier(self, request, queryset):
