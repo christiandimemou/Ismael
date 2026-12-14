@@ -22,7 +22,7 @@
   {% if not st.has_cv or not st.has_photo or st.unread %}
   <section class="pf-alerts">
     {% if st.unread %}<a class="pf-alert pf-alert-info" href="{% url 'admin:contact_contactmessage_changelist' %}?lu__exact=0">✉ Vous avez <strong>{{ st.unread }}</strong> message{{ st.unread|pluralize }} non lu{{ st.unread|pluralize }}.</a>{% endif %}
-    {% if not st.has_cv %}<a class="pf-alert" href="{% url 'admin:core_sitesetting_change' 1 %}">📄 Aucun CV en ligne : le bouton « Télécharger mon CV » est masqué. Ajoutez votre CV (PDF).</a>{% endif %}
+    {% if not st.has_cv %}<a class="pf-alert" href="{% url 'admin:core_sitesetting_change' 1 %}">📄 Aucun CV en ligne : le bouton « Télécharger mon CV » de l'accueil renvoie vers le formulaire de contact. Ajoutez votre CV (PDF).</a>{% endif %}
     {% if not st.has_photo %}<a class="pf-alert" href="{% url 'admin:core_sitesetting_change' 1 %}">🖼 Ajoutez une photo professionnelle pour remplacer le monogramme.</a>{% endif %}
   </section>
   {% endif %}

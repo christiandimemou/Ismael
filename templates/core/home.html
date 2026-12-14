@@ -20,11 +20,7 @@
       </p>
       <div class="hero-actions">
         <a class="btn btn-accent" href="{% url 'projects:list' %}">Voir mes projets <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"/></svg></a>
-        {% if site.cv %}
         <a class="btn btn-ghost-light" href="{% url 'core:cv' %}"><svg class="icon" aria-hidden="true"><use href="#i-download"/></svg> Télécharger mon CV</a>
-        {% else %}
-        <a class="btn btn-ghost-light" href="{% url 'contact:form' %}"><svg class="icon" aria-hidden="true"><use href="#i-send"/></svg> Me contacter</a>
-        {% endif %}
       </div>
     </div>
     <div class="hero-visual" aria-hidden="true">

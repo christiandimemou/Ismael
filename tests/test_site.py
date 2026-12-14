@@ -160,7 +160,10 @@ class SiteTests(TestCase):
 
     # --- CV -------------------------------------------------------------
     def test_cv_download_increments_counter(self):
-        self.assertEqual(self.client.get(reverse("core:cv")).status_code, 404)
+        # Le bouton est toujours visible sur l'accueil
+        self.assertContains(self.client.get(reverse("core:home")), "Télécharger mon CV")
+        # Sans CV en ligne : redirection vers le formulaire de contact, pas d'erreur
+        self.assertRedirects(self.client.get(reverse("core:cv")), f"{reverse('contact:form')}?objet=emploi")
         site = SiteSetting.load()
         site.cv = SimpleUploadedFile("cv.pdf", b"%PDF-1.4 test", content_type="application/pdf")
         site.save()

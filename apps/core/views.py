@@ -1,6 +1,7 @@
+from django.contrib import messages
 from django.db.models import F
-from django.http import FileResponse, Http404, HttpResponse, HttpResponseServerError
-from django.shortcuts import render
+from django.http import FileResponse, HttpResponse, HttpResponseServerError
+from django.shortcuts import redirect, render
 from django.template import loader
 from django.urls import reverse
 from django.views.generic import TemplateView
@@ -50,7 +51,9 @@ def download_cv(request):
     """Sert le CV et incrémente le compteur de téléchargements (§5.10)."""
     site = SiteSetting.load()
     if not site.cv:
-        raise Http404("Aucun CV n'est disponible pour le moment.")
+        # Pas encore de CV en ligne : on propose de le demander plutôt qu'une page d'erreur
+        messages.info(request, "Mon CV sera bientôt en ligne. Demandez-le via ce formulaire, je vous l'envoie rapidement.")
+        return redirect(f"{reverse('contact:form')}?objet=emploi")
     SiteSetting.objects.filter(pk=site.pk).update(cv_telechargements=F("cv_telechargements") + 1)
     filename = f"CV-{site.nom.replace(' ', '-')}.pdf"
     return FileResponse(site.cv.open("rb"), as_attachment=True, filename=filename,
