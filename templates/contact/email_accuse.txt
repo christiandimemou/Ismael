@@ -1,0 +1,18 @@
+{% autoescape off %}Bonjour {{ msg.nom }},
+
+Merci pour votre message. Je l'ai bien reçu et je vous répondrai dans les meilleurs délais (sous 48 heures ouvrées).
+
+Rappel de votre demande
+Objet : {{ msg.get_objet_display }}
+
+{{ msg.message }}
+
+Bien cordialement,
+
+{{ site.nom }}
+{{ site.titre_pro }}
+{% if site.telephone %}Tél. : {{ site.telephone }}{% endif %}
+
+—
+Ceci est un message automatique, merci de ne pas y répondre.
+{% endautoescape %}

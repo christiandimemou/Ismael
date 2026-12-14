@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+
+{% block title %}Parcours : expériences et formations · {{ site.nom }}{% endblock %}
+{% block description %}Expériences professionnelles, formations et certifications de {{ site.nom }} : électrotechnique, bureau d'études électricité, photovoltaïque.{% endblock %}
+
+{% block content %}
+{% include "partials/page_hero.html" with eyebrow="Parcours" title="Expériences, formations et certifications" subtitle="Une frise chronologique de mon évolution, du BTS au bureau d'études et à la spécialisation photovoltaïque." %}
+
+<section class="section">
+  <div class="container container-narrow">
+    <div class="timeline-filters" role="group" aria-label="Filtrer la frise">
+      <button class="chip-btn" type="button" data-tl-filter="all" aria-pressed="true">Tout</button>
+      <button class="chip-btn" type="button" data-tl-filter="experience" aria-pressed="false">Expériences</button>
+      <button class="chip-btn" type="button" data-tl-filter="diplome" aria-pressed="false">Diplômes</button>
+      <button class="chip-btn" type="button" data-tl-filter="formation" aria-pressed="false">Formations</button>
+      <button class="chip-btn" type="button" data-tl-filter="certification" aria-pressed="false">Certifications</button>
+    </div>
+
+    <ol class="timeline">
+      {% for item in timeline %}
+      <li class="tl-item reveal {% if item.en_cours %}current{% endif %}" data-kind="{{ item.kind }}">
+        <span class="tl-dot" aria-hidden="true">
+          <svg class="icon"><use href="#i-{% if item.kind == 'experience' %}briefcase{% elif item.kind == 'certification' %}award{% else %}graduation{% endif %}"/></svg>
+        </span>
+        <div class="card tl-card">
+          <div class="tl-top">
+            <span class="tl-date">
+              {% if item.date_debut %}{{ item.date_debut|date:"M Y"|capfirst }} – {% endif %}{% if item.en_cours %}aujourd'hui{% elif item.date_fin %}{{ item.date_fin|date:"M Y"|capfirst }}{% endif %}
+            </span>
+            <span class="tag {% if item.en_cours %}tag-accent{% endif %}">
+              {% if item.kind == 'experience' %}Expérience{% else %}{{ item.get_type_display }}{% endif %}{% if item.en_cours %} · en cours{% endif %}
+            </span>
+          </div>
+          {% if item.kind == 'experience' %}
+            <h3>{{ item.poste }}</h3>
+            <div class="tl-org"><span><svg class="icon"><use href="#i-briefcase"/></svg>{{ item.organisme }}</span>{% if item.lieu %}<span><svg class="icon"><use href="#i-map-pin"/></svg>{{ item.lieu }}</span>{% endif %}</div>
+            <ul class="check-list">{% for m in item.missions %}<li>{{ m }}</li>{% endfor %}</ul>
+            <div class="tags">{% for s in item.competences.all %}<span class="tag">{{ s.nom }}</span>{% endfor %}</div>
+          {% else %}
+            <h3>{{ item.intitule }}</h3>
+            <div class="tl-org"><span><svg class="icon"><use href="#i-graduation"/></svg>{{ item.etablissement }}</span>{% if item.lieu %}<span><svg class="icon"><use href="#i-map-pin"/></svg>{{ item.lieu }}</span>{% endif %}{% if item.niveau %}<span class="mono">{{ item.niveau }}</span>{% endif %}</div>
+            {% if item.description %}<p>{{ item.description }}</p>{% endif %}
+            {% if item.competences_list %}<div class="tags" style="margin-bottom:1rem">{% for c in item.competences_list %}<span class="tag">{{ c }}</span>{% endfor %}</div>{% endif %}
+            {% if item.certificat and not item.sur_demande %}
+              <a class="link-arrow" href="{{ item.certificat.url }}" target="_blank" rel="noopener"><svg class="icon"><use href="#i-file"/></svg> Consulter le document</a>
+            {% elif item.sur_demande %}
+              <p class="muted" style="margin:0;font-size:.9rem"><svg class="icon" style="display:inline;vertical-align:-3px"><use href="#i-lock"/></svg> Document disponible sur demande</p>
+            {% endif %}
+          {% endif %}
+        </div>
+      </li>
+      {% empty %}
+      <li class="muted">Le parcours sera bientôt renseigné.</li>
+      {% endfor %}
+    </ol>
+  </div>
+</section>
+
+{% include "partials/cta.html" %}
+{% endblock %}

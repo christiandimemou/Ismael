@@ -1,0 +1,24 @@
+{# Carte projet réutilisable. Variable attendue : project #}
+<article class="card card-hover project-card reveal">
+  <div class="project-thumb">
+    <span class="project-cat">{{ project.get_categorie_display }}</span>
+    {% if project.image_couverture %}
+      <img src="{{ project.image_couverture.url }}" alt="{{ project.titre }}" loading="lazy" decoding="async" width="640" height="400">
+    {% else %}
+      <div class="thumb-placeholder cat-{{ project.categorie }}" aria-hidden="true">
+        <svg class="icon"><use href="#i-{% if project.categorie == 'photovoltaique' %}panel{% elif project.categorie == 'automatisme' %}cpu{% elif project.categorie == 'chantier' %}tools{% else %}drafting{% endif %}"/></svg>
+      </div>
+    {% endif %}
+  </div>
+  <div class="project-body">
+    <div class="project-meta">
+      <span>{{ project.annee }}</span>
+      {% if project.anonymise %}<span class="badge-ok" title="Documents anonymisés / autorisés à la diffusion"><svg class="icon" style="width:14px;height:14px"><use href="#i-shield"/></svg>Diffusion autorisée</span>{% endif %}
+    </div>
+    <h3><a href="{{ project.get_absolute_url }}">{{ project.titre }}</a></h3>
+    <p>{{ project.resume }}</p>
+    <div class="tags">
+      {% for tool in project.outils.all|slice:":4" %}<span class="tag">{{ tool.nom }}</span>{% endfor %}
+    </div>
+  </div>
+</article>

@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% load portfolio %}
+
+{% block title %}{{ article.titre }} · Blog · {{ site.nom }}{% endblock %}
+{% block description %}{{ article.extrait|default:article.contenu|striptags|truncatechars:158 }}{% endblock %}
+{% block og_type %}article{% endblock %}
+{% block og_title %}{{ article.titre }}{% endblock %}
+{% block og_description %}{{ article.extrait|default:article.contenu|striptags|truncatechars:200 }}{% endblock %}
+{% block og_image %}{% if article.image %}<meta property="og:image" content="{{ request.scheme }}://{{ request.get_host }}{{ article.image.url }}">{% else %}{{ block.super }}{% endif %}{% endblock %}
+
+{% block structured_data %}
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"Article","headline":"{{ article.titre|escapejs }}","datePublished":"{{ article.date_publication|date:'c' }}","dateModified":"{{ article.date_modification|date:'c' }}","author":{"@type":"Person","name":"{{ site.nom|escapejs }}"}{% if article.image %},"image":"{{ request.scheme }}://{{ request.get_host }}{{ article.image.url }}"{% endif %}}
+</script>
+{% endblock %}
+
+{% block content %}
+<div class="reading-progress" aria-hidden="true"></div>
+{% url 'blog:list' as blog_url %}
+{% include "partials/page_hero.html" with eyebrow=article.categorie.nom|default:"Article" title=article.titre subtitle=article.extrait parent_url=blog_url parent_label="Blog" crumb=article.titre|truncatechars:40 %}
+
+<section class="section">
+  <div class="container container-narrow">
+    <div class="article-meta" style="margin-bottom:2rem">
+      <span><svg class="icon" style="width:16px;height:16px"><use href="#i-calendar"/></svg>{{ article.date_publication|date:"j F Y" }}</span>
+      <span><svg class="icon" style="width:16px;height:16px"><use href="#i-clock"/></svg>{{ article.temps_lecture }} min de lecture</span>
+    </div>
+    {% if article.image %}<div class="article-header-img"><img src="{{ article.image.url }}" alt="{{ article.titre }}"></div>{% endif %}
+    <div class="prose" data-article>{{ article.contenu|rich }}</div>
+    {% with tags=article.tags.all %}{% if tags %}
+    <div class="tags" style="margin-top:2.5rem">{% for t in tags %}<a class="tag" href="{% url 'blog:list' %}?tag={{ t.slug }}">#{{ t.nom }}</a>{% endfor %}</div>
+    {% endif %}{% endwith %}
+  </div>
+</section>
+
+{% if recent %}
+<section class="section section-alt">
+  <div class="container">
+    <div class="section-head"><span class="eyebrow">À lire aussi</span><h2>Articles récents</h2></div>
+    <div class="grid grid-3">
+      {% for a in recent %}
+      <a class="card card-hover reveal" href="{{ a.get_absolute_url }}" style="color:inherit">
+        <div class="article-meta"><span>{{ a.date_publication|date:"j M Y" }}</span><span>{{ a.temps_lecture }} min</span></div>
+        <h3 style="margin-top:.6rem">{{ a.titre }}</h3>
+        <p>{{ a.extrait|default:a.contenu|striptags|truncatewords:18 }}</p>
+      </a>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+{% endblock %}

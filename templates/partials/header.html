@@ -1,0 +1,45 @@
+{% with vn=request.resolver_match.view_name ns=request.resolver_match.namespace %}
+<header class="site-header">
+  <div class="container header-inner">
+    <a class="brand" href="{% url 'core:home' %}" aria-label="{{ site.nom }} – accueil">
+      <span class="brand-mark" aria-hidden="true">{{ site.initiales }}</span>
+      <span class="brand-text">{{ site.nom }}<small>Électricité · Bureau d'études · PV</small></span>
+    </a>
+
+    <nav class="main-nav" id="main-nav" aria-label="Navigation principale">
+      <ul>
+        <li><a href="{% url 'core:home' %}" {% if vn == 'core:home' %}aria-current="page"{% endif %}>Accueil</a></li>
+        <li><a href="{% url 'about:apropos' %}" {% if vn == 'about:apropos' %}aria-current="page"{% endif %}>À propos</a></li>
+        <li><a href="{% url 'about:parcours' %}" {% if vn == 'about:parcours' %}aria-current="page"{% endif %}>Parcours</a></li>
+        <li><a href="{% url 'about:competences' %}" {% if vn == 'about:competences' %}aria-current="page"{% endif %}>Compétences</a></li>
+        <li><a href="{% url 'projects:list' %}" {% if ns == 'projects' %}aria-current="page"{% endif %}>Projets</a></li>
+        <li><a href="{% url 'core:photovoltaique' %}" {% if vn == 'core:photovoltaique' %}aria-current="page"{% endif %}>Photovoltaïque</a></li>
+        <li><a href="{% url 'services:list' %}" {% if ns == 'services' %}aria-current="page"{% endif %}>Services</a></li>
+        {% if site.blog_actif %}<li><a href="{% url 'blog:list' %}" {% if ns == 'blog' %}aria-current="page"{% endif %}>Blog</a></li>{% endif %}
+        <li><a href="{% url 'contact:form' %}" {% if ns == 'contact' %}aria-current="page"{% endif %}>Contact</a></li>
+      </ul>
+      {% if site.cv %}
+      <a class="btn btn-accent btn-block nav-cv-mobile" href="{% url 'core:cv' %}">
+        <svg class="icon" aria-hidden="true"><use href="#i-download"/></svg> Télécharger mon CV
+      </a>
+      {% endif %}
+    </nav>
+
+    <div class="header-actions">
+      <button class="icon-btn theme-toggle" type="button" aria-label="Basculer le mode sombre" aria-pressed="false">
+        <svg class="icon i-sun" aria-hidden="true"><use href="#i-moon"/></svg>
+        <svg class="icon i-moon" aria-hidden="true"><use href="#i-sun"/></svg>
+      </button>
+      {% if site.cv %}
+      <a class="btn btn-accent btn-sm header-cv" href="{% url 'core:cv' %}">
+        <svg class="icon" aria-hidden="true"><use href="#i-download"/></svg> CV
+      </a>
+      {% endif %}
+      <button class="icon-btn nav-toggle" type="button" aria-controls="main-nav" aria-expanded="false" aria-label="Ouvrir le menu">
+        <svg class="icon i-menu" aria-hidden="true"><use href="#i-menu"/></svg>
+        <svg class="icon i-x" aria-hidden="true"><use href="#i-x"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+{% endwith %}

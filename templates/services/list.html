@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+
+{% block title %}Services : études électriques et photovoltaïques · {{ site.nom }}{% endblock %}
+{% block description %}Études d'éclairage et de distribution, plans CFO-CFA, dimensionnement photovoltaïque, simulation PVsyst et assistance technique.{% endblock %}
+
+{% block structured_data %}
+<script type="application/ld+json">
+[{% for s in services %}{"@context":"https://schema.org","@type":"Service","name":"{{ s.titre|escapejs }}","description":"{{ s.description|escapejs }}","provider":{"@type":"Person","name":"{{ site.nom|escapejs }}"}}{% if not forloop.last %},{% endif %}{% endfor %}]
+</script>
+{% endblock %}
+
+{% block content %}
+{% include "partials/page_hero.html" with eyebrow="Services" title="Des études électriques claires et exploitables" subtitle="Pour les particuliers, PME, installateurs et bureaux d'études : des livrables précis, dans des délais annoncés." %}
+
+<section class="section">
+  <div class="container">
+    <div class="grid grid-2">
+      {% for s in services %}
+      <article class="card card-hover service-card reveal" id="{{ s.slug }}">
+        <div class="card-icon {% if forloop.counter|divisibleby:2 %}sun{% endif %}"><svg class="icon icon-lg"><use href="#i-{{ s.icone }}"/></svg></div>
+        <h2 style="font-size:1.35rem">{{ s.titre }}</h2>
+        {% if s.accroche %}<p class="lead" style="font-size:1rem">{{ s.accroche }}</p>{% endif %}
+        <p>{{ s.description }}</p>
+        <h3 style="font-size:.95rem;text-transform:uppercase;letter-spacing:.06em;font-family:var(--font-mono);color:var(--accent-text)">Livrables</h3>
+        <ul class="check-list">{% for l in s.livrables_list %}<li>{{ l }}</li>{% endfor %}</ul>
+        <div class="service-foot">
+          {% if s.delai_indicatif %}<span class="delay"><svg class="icon"><use href="#i-clock"/></svg>{{ s.delai_indicatif }}</span>{% endif %}
+          <a class="btn btn-primary btn-sm" href="{% url 'contact:form' %}?service={{ s.slug }}">Demander un devis <svg class="icon"><use href="#i-arrow-right"/></svg></a>
+        </div>
+      </article>
+      {% empty %}
+      <p class="muted">Les services seront bientôt présentés.</p>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+{% include "partials/cta.html" with cta_title="Un besoin spécifique ?" cta_text="Chaque projet est unique. Décrivez-moi votre contexte et je vous proposerai une démarche et des livrables adaptés." %}
+{% endblock %}

@@ -1,0 +1,151 @@
+{% extends "base.html" %}
+{% load portfolio %}
+
+{% block content %}
+{# ---------- Bandeau d'accroche (§5.1) ---------- #}
+<section class="hero">
+  <div class="hero-grid-bg" aria-hidden="true"></div>
+  <div class="container hero-inner">
+    <div>
+      {% if site.disponible %}
+      <span class="badge-available"><span class="pulse" aria-hidden="true"></span>{{ site.disponibilite|default:"Disponible pour de nouvelles opportunités" }}</span>
+      {% endif %}
+      <h1>Bonjour, je suis <span class="accent">{{ site.nom }}</span></h1>
+      <p class="hero-title">{{ site.titre_pro }}</p>
+      <p class="hero-text">
+        {% if site.accroche %}{{ site.accroche }}{% else %}Du chantier au bureau d'études : je conçois des installations électriques fiables et des systèmes photovoltaïques performants.{% endif %}
+      </p>
+      <p class="hero-text mono" aria-hidden="true" style="margin-top:-1rem">
+        &gt; <span class="typed" data-typed="Plans CFO-CFA | Bilans de puissance | Dimensionnement PV BT/MT | Simulations PVsyst | NF C 15-100">Plans CFO-CFA</span>
+      </p>
+      <div class="hero-actions">
+        <a class="btn btn-accent" href="{% url 'projects:list' %}">Voir mes projets <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"/></svg></a>
+        {% if site.cv %}
+        <a class="btn btn-ghost-light" href="{% url 'core:cv' %}"><svg class="icon" aria-hidden="true"><use href="#i-download"/></svg> Télécharger mon CV</a>
+        {% else %}
+        <a class="btn btn-ghost-light" href="{% url 'contact:form' %}"><svg class="icon" aria-hidden="true"><use href="#i-send"/></svg> Me contacter</a>
+        {% endif %}
+      </div>
+    </div>
+    <div class="hero-visual" aria-hidden="true">
+      <div class="hero-orbit"></div>
+      <div class="hero-photo">
+        {% if site.photo %}
+          <img src="{{ site.photo.url }}" alt="Portrait de {{ site.nom }}" width="400" height="400" fetchpriority="high">
+        {% else %}
+          <span class="monogram">{{ site.initiales }}</span>
+        {% endif %}
+      </div>
+      <span class="hero-chip c1"><svg class="icon"><use href="#i-drafting"/></svg>Plans CFO-CFA</span>
+      <span class="hero-chip c2"><svg class="icon"><use href="#i-panel"/></svg>PV BT / MT</span>
+      <span class="hero-chip c3"><svg class="icon"><use href="#i-chart"/></svg>PVsyst</span>
+    </div>
+  </div>
+</section>
+
+{# ---------- Chiffres clés ---------- #}
+{% with chiffres=site.chiffres.all %}
+{% if chiffres %}
+<section class="stats" aria-label="Chiffres clés">
+  <div class="container">
+    <div class="stats-grid">
+      {% for c in chiffres %}
+      <div class="stat">
+        <div class="stat-value">{% if c.prefixe %}<span class="unit" style="margin:0 .05em 0 0">{{ c.prefixe }}</span>{% endif %}<span data-count="{{ c.valeur }}">{{ c.valeur }}</span>{% if c.suffixe %}<span class="unit">{{ c.suffixe }}</span>{% endif %}</div>
+        <div class="stat-label">{{ c.libelle }}</div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+{% endwith %}
+
+{# ---------- Projets mis en avant ---------- #}
+<section class="section">
+  <div class="container">
+    <div class="results-info" style="align-items:flex-end;margin-bottom:3rem">
+      <div class="section-head" style="margin:0">
+        <span class="eyebrow">Réalisations</span>
+        <h2>Projets mis en avant</h2>
+        <p>Plans, notes de calcul et études photovoltaïques : des livrables concrets, documentés et vérifiables.</p>
+      </div>
+      <a class="link-arrow" href="{% url 'projects:list' %}">Tous les projets <svg class="icon"><use href="#i-arrow-right"/></svg></a>
+    </div>
+    <div class="grid grid-3">
+      {% for project in featured_projects %}
+        {% include "partials/project_card.html" %}
+      {% empty %}
+        <p class="muted">Les projets seront bientôt publiés.</p>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+{# ---------- Résumé des compétences ---------- #}
+<section class="section section-alt">
+  <div class="container">
+    <div class="section-head center">
+      <span class="eyebrow">Expertises</span>
+      <h2>Ce que je sais faire</h2>
+      <p>Une double culture terrain et études, au service de projets électriques conformes et durables.</p>
+    </div>
+    <div class="grid grid-4">
+      {% for cat in skill_categories %}
+      <div class="card card-hover reveal reveal-delay-{{ forloop.counter0 }}">
+        <div class="card-icon {% if cat.slug == 'photovoltaique' %}sun{% endif %}"><svg class="icon icon-lg"><use href="#i-{{ cat.icone }}"/></svg></div>
+        <h3>{{ cat.nom }}</h3>
+        <p>{{ cat.description }}</p>
+        <div class="tags">
+          {% for s in cat.skills.all|slice:":4" %}<span class="tag">{{ s.nom }}</span>{% endfor %}
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    <p class="text-center" style="margin-top:2.5rem"><a class="btn btn-outline" href="{% url 'about:competences' %}">Voir toutes les compétences <svg class="icon"><use href="#i-arrow-right"/></svg></a></p>
+  </div>
+</section>
+
+{# ---------- Extrait photovoltaïque ---------- #}
+<section class="section">
+  <div class="container">
+    <div class="pv-band reveal">
+      <div>
+        <span class="eyebrow">Spécialisation</span>
+        <h2>Conception photovoltaïque, de la BT à la MT</h2>
+        <p>Autoconsommation, injection réseau ou site isolé avec stockage : je conduis l'étude complète, du relevé des besoins à la simulation PVsyst et aux schémas de protection.</p>
+        <a class="btn btn-accent" href="{% url 'core:photovoltaique' %}">Découvrir ma démarche <svg class="icon"><use href="#i-arrow-right"/></svg></a>
+      </div>
+      <ul class="pv-list">
+        <li><svg class="icon"><use href="#i-sun"/></svg>Étude du site, gisement et ombrages</li>
+        <li><svg class="icon"><use href="#i-panel"/></svg>Choix des modules, onduleurs et string sizing</li>
+        <li><svg class="icon"><use href="#i-shield"/></svg>Protections DC/AC et schémas unifilaires</li>
+        <li><svg class="icon"><use href="#i-chart"/></svg>Simulation PVsyst et estimation de rentabilité</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+{# ---------- Services ---------- #}
+{% if services %}
+<section class="section section-alt">
+  <div class="container">
+    <div class="section-head center">
+      <span class="eyebrow">Services</span>
+      <h2>Comment je peux vous aider</h2>
+    </div>
+    <div class="grid grid-4">
+      {% for s in services %}
+      <a class="card card-hover reveal reveal-delay-{{ forloop.counter0 }}" href="{% url 'services:list' %}#{{ s.slug }}" style="color:inherit">
+        <div class="card-icon {% if forloop.counter|divisibleby:2 %}sun{% endif %}"><svg class="icon icon-lg"><use href="#i-{{ s.icone }}"/></svg></div>
+        <h3>{{ s.titre }}</h3>
+        <p>{{ s.accroche|default:s.description|truncatewords:18 }}</p>
+      </a>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+{% include "partials/cta.html" %}
+{% endblock %}

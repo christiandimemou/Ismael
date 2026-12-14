@@ -1,0 +1,24 @@
+{% load static %}<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Erreur serveur</title>
+  <link rel="icon" href="{% static 'img/favicon.svg' %}" type="image/svg+xml">
+  <link rel="stylesheet" href="{% static 'css/main.css' %}">
+</head>
+<body>
+  {# Page autonome : n'interroge pas la base de données, qui peut être en cause. #}
+  <main style="padding-top:0">
+    <section class="error-page">
+      <div class="container container-narrow">
+        <div class="error-code">500</div>
+        <h1 style="font-size:clamp(1.6rem,3.5vw,2.3rem)">Une erreur inattendue est survenue</h1>
+        <p class="lead">Le problème a été signalé. Merci de réessayer dans quelques instants.</p>
+        <p style="margin-top:2rem"><a class="btn btn-primary" href="/">Retour à l'accueil</a></p>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

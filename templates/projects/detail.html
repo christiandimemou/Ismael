@@ -1,0 +1,137 @@
+{% extends "base.html" %}
+{% load portfolio %}
+
+{% block title %}{{ project.titre }} · Projets · {{ site.nom }}{% endblock %}
+{% block description %}{{ project.resume|truncatechars:158 }}{% endblock %}
+{% block og_type %}article{% endblock %}
+{% block og_title %}{{ project.titre }}{% endblock %}
+{% block og_description %}{{ project.resume }}{% endblock %}
+{% block og_image %}{% if project.image_couverture %}<meta property="og:image" content="{{ request.scheme }}://{{ request.get_host }}{{ project.image_couverture.url }}">{% else %}{{ block.super }}{% endif %}{% endblock %}
+
+{% block content %}
+{% url 'projects:list' as list_url %}
+{% include "partials/page_hero.html" with eyebrow=project.get_categorie_display title=project.titre subtitle=project.resume parent_url=list_url parent_label="Projets" crumb=project.titre|truncatechars:40 %}
+
+<section class="section">
+  <div class="container detail-layout">
+    <article>
+      <div class="detail-cover">
+        {% if project.image_couverture %}
+          <img src="{{ project.image_couverture.url }}" alt="{{ project.titre }}" width="1200" height="600">
+        {% else %}
+          <div class="thumb-placeholder cat-{{ project.categorie }}" aria-hidden="true">
+            <svg class="icon" style="width:90px;height:90px"><use href="#i-{% if project.categorie == 'photovoltaique' %}panel{% elif project.categorie == 'automatisme' %}cpu{% elif project.categorie == 'chantier' %}tools{% else %}drafting{% endif %}"/></svg>
+          </div>
+        {% endif %}
+      </div>
+
+      {% if project.chiffres_list %}
+      <div class="kpis">
+        {% for label, value in project.chiffres_list %}
+        <div class="kpi reveal"><strong>{{ value }}</strong><span>{{ label }}</span></div>
+        {% endfor %}
+      </div>
+      {% endif %}
+
+      <div class="role-box reveal">
+        <h2>Mon rôle</h2>
+        {{ project.role|linebreaks }}
+      </div>
+
+      {% for label, text, icon in project.sections %}
+      <section class="detail-section reveal">
+        <h2><svg class="icon" aria-hidden="true"><use href="#i-{{ icon }}"/></svg>{{ label }}</h2>
+        <div class="prose">{{ text|rich }}</div>
+      </section>
+      {% endfor %}
+
+      {% with images=project.images.all %}
+      {% if images %}
+      <section class="detail-section">
+        <h2><svg class="icon" aria-hidden="true"><use href="#i-layers"/></svg>Galerie</h2>
+        <div class="gallery">
+          {% for img in images %}
+          <button class="gallery-item" type="button" data-lightbox="projet" data-full="{{ img.image.url }}" data-caption="{{ img.legende }}" aria-label="Agrandir : {{ img.legende|default:'image du projet' }}">
+            <img src="{{ img.image.url }}" alt="{{ img.legende|default:project.titre }}" loading="lazy" decoding="async">
+            <span class="zoom" aria-hidden="true"><svg class="icon icon-lg"><use href="#i-zoom"/></svg></span>
+          </button>
+          {% endfor %}
+        </div>
+      </section>
+      {% endif %}
+      {% endwith %}
+
+      <nav class="prev-next" aria-label="Projets précédent et suivant">
+        {% if previous %}<a href="{% url 'projects:detail' previous.0 %}"><small>← Projet précédent</small>{{ previous.1 }}</a>{% endif %}
+        {% if next %}<a class="next" href="{% url 'projects:detail' next.0 %}"><small>Projet suivant →</small>{{ next.1 }}</a>{% endif %}
+      </nav>
+    </article>
+
+    <aside class="sidebar">
+      <div class="card">
+        <h3>Fiche projet</h3>
+        <ul class="facts">
+          <li><span>Catégorie</span><span>{{ project.get_categorie_display }}</span></li>
+          <li><span>Année</span><span>{{ project.annee }}</span></li>
+          <li><span>Documents</span><span>{% if project.anonymise %}Anonymisés{% else %}Extraits{% endif %}</span></li>
+        </ul>
+        {% if project.anonymise %}
+        <p class="badge-ok" style="margin:1rem 0 0"><svg class="icon"><use href="#i-shield"/></svg>Diffusion autorisée / données anonymisées</p>
+        {% endif %}
+      </div>
+
+      {% with outils=project.outils.all %}
+      {% if outils %}
+      <div class="card">
+        <h3>Outils utilisés</h3>
+        <div class="tags">{% for t in outils %}<a class="tag" href="{% url 'projects:list' %}?outil={{ t.nom|urlencode }}">{{ t.nom }}</a>{% endfor %}</div>
+      </div>
+      {% endif %}
+      {% endwith %}
+
+      {% with docs=project.documents.all %}
+      {% if docs %}
+      <div class="card">
+        <h3>Documents</h3>
+        <ul class="doc-list">
+          {% for d in docs %}
+          <li>
+            {% if d.public %}
+            <a class="doc" href="{{ d.fichier.url }}" target="_blank" rel="noopener" download>
+              <svg class="icon" aria-hidden="true"><use href="#i-file"/></svg>
+              <span><strong>{{ d.titre }}</strong>{% if d.description %}<small>{{ d.description }}</small>{% else %}<small>PDF · {{ d.fichier.size|filesizeformat }}</small>{% endif %}</span>
+              <svg class="icon end" aria-hidden="true"><use href="#i-download"/></svg>
+            </a>
+            {% else %}
+            <div class="doc">
+              <svg class="icon" aria-hidden="true" style="color:var(--text-muted)"><use href="#i-lock"/></svg>
+              <span><strong>{{ d.titre }}</strong><small>Disponible sur demande</small></span>
+            </div>
+            {% endif %}
+          </li>
+          {% endfor %}
+        </ul>
+      </div>
+      {% endif %}
+      {% endwith %}
+
+      <div class="card" style="background:var(--bg-alt)">
+        <h3>Un projet similaire ?</h3>
+        <p style="font-size:.93rem">Discutons de votre besoin et des livrables attendus.</p>
+        <a class="btn btn-primary btn-block" href="{% url 'contact:form' %}?objet=devis"><svg class="icon"><use href="#i-send"/></svg> Me contacter</a>
+      </div>
+    </aside>
+  </div>
+</section>
+
+{% if related %}
+<section class="section section-alt">
+  <div class="container">
+    <div class="section-head"><span class="eyebrow">À voir aussi</span><h2>Projets liés</h2></div>
+    <div class="grid grid-3">
+      {% for project in related %}{% include "partials/project_card.html" %}{% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+{% endblock %}

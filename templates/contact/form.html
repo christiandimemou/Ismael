@@ -1,0 +1,127 @@
+{% extends "base.html" %}
+
+{% block title %}Contact · {{ site.nom }}{% endblock %}
+{% block description %}Contactez {{ site.nom }} pour une proposition d'emploi, une mission d'études électriques ou une demande de devis photovoltaïque.{% endblock %}
+
+{% block content %}
+{% include "partials/page_hero.html" with eyebrow="Contact" title="Parlons de votre projet" subtitle="Emploi, mission, devis ou simple question : je vous réponds sous 48 heures ouvrées." %}
+
+<section class="section">
+  <div class="container contact-grid">
+    <div class="card form-card reveal">
+      <h2 style="font-size:1.5rem">Envoyer un message</h2>
+      <p class="muted" style="font-size:.92rem">Les champs marqués <span style="color:var(--error)">*</span> sont obligatoires.</p>
+
+      {% if form.non_field_errors %}
+      <div class="message error" role="alert" style="position:static;box-shadow:none;margin-bottom:1.2rem">
+        <svg class="icon"><use href="#i-alert"/></svg><span>{% for e in form.non_field_errors %}{{ e }} {% endfor %}</span>
+      </div>
+      {% endif %}
+
+      <form id="contact-form" method="post" enctype="multipart/form-data" novalidate>
+        {% csrf_token %}
+        <div class="hp-field" aria-hidden="true">
+          <label for="{{ form.site_web.id_for_label }}">Ne pas remplir</label>{{ form.site_web }}
+        </div>
+
+        <div class="form-row">
+          <div class="form-group {% if form.nom.errors %}has-error{% endif %}">
+            <label for="{{ form.nom.id_for_label }}">Nom complet <span class="req">*</span></label>
+            {{ form.nom }}
+            {% for e in form.nom.errors %}<p class="field-error">{{ e }}</p>{% endfor %}
+          </div>
+          <div class="form-group {% if form.email.errors %}has-error{% endif %}">
+            <label for="{{ form.email.id_for_label }}">E-mail <span class="req">*</span></label>
+            {{ form.email }}
+            {% for e in form.email.errors %}<p class="field-error">{{ e }}</p>{% endfor %}
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group {% if form.telephone.errors %}has-error{% endif %}">
+            <label for="{{ form.telephone.id_for_label }}">Téléphone <span class="muted" style="font-weight:400">(facultatif)</span></label>
+            {{ form.telephone }}
+            {% for e in form.telephone.errors %}<p class="field-error">{{ e }}</p>{% endfor %}
+          </div>
+          <div class="form-group {% if form.objet.errors %}has-error{% endif %}">
+            <label for="{{ form.objet.id_for_label }}">Objet <span class="req">*</span></label>
+            {{ form.objet }}
+            {% for e in form.objet.errors %}<p class="field-error">{{ e }}</p>{% endfor %}
+          </div>
+        </div>
+
+        <div class="form-group {% if form.message.errors %}has-error{% endif %}">
+          <label for="{{ form.message.id_for_label }}">Message <span class="req">*</span> <span class="char-count" aria-hidden="true"></span></label>
+          {{ form.message }}
+          {% for e in form.message.errors %}<p class="field-error">{{ e }}</p>{% endfor %}
+        </div>
+
+        <div class="form-group {% if form.piece_jointe.errors %}has-error{% endif %}">
+          <span style="display:block;font-weight:600;font-size:.9rem;color:var(--heading);margin-bottom:.4rem">Pièce jointe <span class="muted" style="font-weight:400">(facultatif)</span></span>
+          <label class="file-drop" for="{{ form.piece_jointe.id_for_label }}">
+            <svg class="icon" aria-hidden="true"><use href="#i-upload"/></svg>
+            <span class="file-name" data-default="Cliquez ou déposez un fichier · PDF, JPG, PNG, DOCX · 5 Mo max">Cliquez ou déposez un fichier · PDF, JPG, PNG, DOCX · 5 Mo max</span>
+            <input type="file" name="{{ form.piece_jointe.html_name }}" id="{{ form.piece_jointe.id_for_label }}" accept=".pdf,.jpg,.jpeg,.png,.docx">
+          </label>
+          {% for e in form.piece_jointe.errors %}<p class="field-error">{{ e }}</p>{% endfor %}
+        </div>
+
+        <div class="form-group {% if form.consentement.errors %}has-error{% endif %}">
+          <label class="check" style="font-weight:400">
+            {{ form.consentement }}
+            <span>J'accepte que mes données soient utilisées pour répondre à ma demande. <a href="{% url 'core:confidentialite' %}">Politique de confidentialité</a>. <span class="req">*</span></span>
+          </label>
+          {% for e in form.consentement.errors %}<p class="field-error">{{ e }}</p>{% endfor %}
+        </div>
+
+        <button class="btn btn-primary btn-block" type="submit">
+          <span class="spinner" aria-hidden="true"></span>
+          <svg class="icon" aria-hidden="true"><use href="#i-send"/></svg> Envoyer le message
+        </button>
+      </form>
+    </div>
+
+    <aside class="reveal reveal-delay-1" style="display:grid;gap:1.2rem">
+      <div class="card contact-card">
+        <h3>Coordonnées</h3>
+        {% if site.email_public %}
+        <a class="contact-item" href="mailto:{{ site.email_public }}">
+          <span class="card-icon"><svg class="icon"><use href="#i-mail"/></svg></span>
+          <span><small>E-mail</small><strong>{{ site.email_public }}</strong></span>
+        </a>
+        {% endif %}
+        {% if site.telephone %}
+        <a class="contact-item" href="tel:{{ site.telephone|cut:' ' }}">
+          <span class="card-icon"><svg class="icon"><use href="#i-phone"/></svg></span>
+          <span><small>Téléphone</small><strong>{{ site.telephone }}</strong></span>
+        </a>
+        {% endif %}
+        {% if site.whatsapp %}
+        <a class="contact-item" href="https://wa.me/{{ site.whatsapp }}" target="_blank" rel="noopener">
+          <span class="card-icon sun"><svg class="icon" style="fill:currentColor;stroke:none"><use href="#i-whatsapp"/></svg></span>
+          <span><small>WhatsApp</small><strong>Discuter sur WhatsApp</strong></span>
+        </a>
+        {% endif %}
+        {% if site.linkedin %}
+        <a class="contact-item" href="{{ site.linkedin }}" target="_blank" rel="noopener">
+          <span class="card-icon"><svg class="icon"><use href="#i-linkedin"/></svg></span>
+          <span><small>LinkedIn</small><strong>Voir mon profil</strong></span>
+        </a>
+        {% endif %}
+        {% if site.ville or site.pays %}
+        <div class="contact-item">
+          <span class="card-icon"><svg class="icon"><use href="#i-map-pin"/></svg></span>
+          <span><small>Localisation</small><strong>{% if site.ville %}{{ site.ville }}, {% endif %}{{ site.pays }}</strong></span>
+        </div>
+        {% endif %}
+      </div>
+      {% if site.disponibilite %}
+      <div class="card contact-card" style="background:var(--bg-alt)">
+        <h3 style="display:flex;align-items:center;gap:.6rem">{% if site.disponible %}<span class="pulse" aria-hidden="true"></span>{% endif %}Disponibilité</h3>
+        <p style="margin:0">{{ site.disponibilite }}</p>
+      </div>
+      {% endif %}
+    </aside>
+  </div>
+</section>
+{% endblock %}

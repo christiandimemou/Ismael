@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% load portfolio %}
+
+{% block title %}À propos · {{ site.nom }}{% endblock %}
+{% block description %}Parcours, motivation et méthode de travail de {{ site.nom }}, technicien en électrotechnique spécialisé en électricité du bâtiment et en photovoltaïque.{% endblock %}
+
+{% block content %}
+{% include "partials/page_hero.html" with eyebrow="À propos" title="Du terrain au bureau d'études" subtitle="Un parcours construit sur le chantier, orienté vers la conception électrique et photovoltaïque." %}
+
+<section class="section">
+  <div class="container about-grid">
+    <div class="reveal">
+      <div class="about-photo">
+        {% if site.photo %}
+          <img src="{{ site.photo.url }}" alt="Portrait de {{ site.nom }}" loading="lazy" width="380" height="475">
+        {% else %}
+          <span class="monogram" aria-hidden="true">{{ site.initiales }}</span>
+        {% endif %}
+      </div>
+      <ul class="info-list">
+        {% if current_experience %}
+        <li><svg class="icon"><use href="#i-briefcase"/></svg><div><strong>Poste actuel</strong><span>{{ current_experience.poste }}, {{ current_experience.organisme }}</span></div></li>
+        {% endif %}
+        {% if site.langues %}<li><svg class="icon"><use href="#i-globe"/></svg><div><strong>Langues</strong><span>{{ site.langues }}</span></div></li>{% endif %}
+        {% if site.zone_intervention or site.pays %}<li><svg class="icon"><use href="#i-map-pin"/></svg><div><strong>Zone d'intervention</strong><span>{{ site.zone_intervention|default:site.pays }}</span></div></li>{% endif %}
+        {% if site.disponibilite %}<li><svg class="icon"><use href="#i-calendar"/></svg><div><strong>Disponibilité</strong><span>{{ site.disponibilite }}</span></div></li>{% endif %}
+      </ul>
+    </div>
+
+    <div>
+      <span class="eyebrow">Qui suis-je ?</span>
+      <h2>{{ site.nom }}</h2>
+      <p class="lead">{{ site.titre_pro }}</p>
+      <div class="prose reveal">
+        {% if site.presentation %}
+          {{ site.presentation|rich }}
+        {% else %}
+          <p>Présentation à compléter depuis l'administration (Paramètres du site → À propos).</p>
+        {% endif %}
+      </div>
+      <div class="hero-actions" style="margin-top:2rem">
+        {% if site.cv %}<a class="btn btn-primary" href="{% url 'core:cv' %}"><svg class="icon"><use href="#i-download"/></svg> Télécharger mon CV</a>{% endif %}
+        <a class="btn btn-outline" href="{% url 'about:parcours' %}">Voir mon parcours <svg class="icon"><use href="#i-arrow-right"/></svg></a>
+      </div>
+    </div>
+  </div>
+</section>
+
+{% if values %}
+<section class="section section-alt">
+  <div class="container">
+    <div class="section-head center">
+      <span class="eyebrow">Valeurs</span>
+      <h2>Ma méthode de travail</h2>
+      <p>En électricité, la qualité d'une installation se joue dans le détail. Voici les principes qui guident chacun de mes livrables.</p>
+    </div>
+    <div class="grid grid-4">
+      {% for v in values %}
+      <div class="card card-hover reveal reveal-delay-{{ forloop.counter0 }}">
+        <div class="card-icon {% if forloop.counter|divisibleby:2 %}sun{% endif %}"><svg class="icon icon-lg"><use href="#i-{{ v.icone }}"/></svg></div>
+        <h3>{{ v.titre }}</h3>
+        <p>{{ v.description }}</p>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+{% include "partials/cta.html" %}
+{% endblock %}

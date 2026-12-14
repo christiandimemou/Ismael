@@ -1,0 +1,160 @@
+{% extends "base.html" %}
+
+{% block title %}Conception photovoltaïque BT / MT & PVsyst · {{ site.nom }}{% endblock %}
+{% block description %}Conception de systèmes photovoltaïques en autoconsommation, injection et site isolé : dimensionnement BT/MT, simulation PVsyst, protections et estimation économique.{% endblock %}
+
+{% block content %}
+{% include "partials/page_hero.html" with eyebrow="Spécialité" title="Conception photovoltaïque" subtitle="Des études solaires rigoureuses, de l'autoconsommation résidentielle à la centrale raccordée en moyenne tension." %}
+
+{# ---------- Types de systèmes ---------- #}
+<section class="section">
+  <div class="container">
+    <div class="section-head">
+      <span class="eyebrow">Types de systèmes</span>
+      <h2>Trois architectures, une même exigence</h2>
+      <p>Chaque projet est étudié selon son mode de valorisation de l'énergie et son niveau de tension.</p>
+    </div>
+    <div class="grid grid-3">
+      <div class="card system-card reveal">
+        <div class="card-icon sun"><svg class="icon icon-lg"><use href="#i-home"/></svg></div>
+        <h3>Autoconsommation</h3>
+        <p>Production consommée sur place pour réduire la facture : analyse du profil de charge, taux d'autoconsommation, bridage éventuel de l'injection.</p>
+        <div class="tags"><span class="tag tag-accent">BT</span><span class="tag">Résidentiel</span><span class="tag">Tertiaire</span></div>
+      </div>
+      <div class="card system-card reveal reveal-delay-1">
+        <div class="card-icon sun"><svg class="icon icon-lg"><use href="#i-grid"/></svg></div>
+        <h3>Injection réseau</h3>
+        <p>Centrales raccordées au réseau public : poste de livraison, transformateur, protections de découplage, étude de raccordement.</p>
+        <div class="tags"><span class="tag tag-accent">BT</span><span class="tag tag-accent">MT</span><span class="tag">Centrale au sol</span></div>
+      </div>
+      <div class="card system-card reveal reveal-delay-2">
+        <div class="card-icon sun"><svg class="icon icon-lg"><use href="#i-battery"/></svg></div>
+        <h3>Site isolé avec stockage</h3>
+        <p>Alimentation autonome : bilan énergétique journalier, autonomie, dimensionnement du parc batteries et du régulateur.</p>
+        <div class="tags"><span class="tag tag-accent">BT</span><span class="tag">Batteries</span><span class="tag">Hybride</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+{# ---------- Méthodologie ---------- #}
+<section class="section section-alt">
+  <div class="container">
+    <div class="section-head center">
+      <span class="eyebrow">Méthodologie</span>
+      <h2>Ma démarche de conception en 7 étapes</h2>
+      <p>Une méthode traçable, du besoin du client à l'estimation économique.</p>
+    </div>
+    <div class="steps">
+      <div class="card step reveal"><div class="card-icon"><svg class="icon icon-lg"><use href="#i-info"/></svg></div><h3>Relevé des besoins</h3><p>Factures, profil de consommation, objectifs (économie, autonomie, revente) et contraintes du client.</p></div>
+      <div class="card step reveal reveal-delay-1"><div class="card-icon"><svg class="icon icon-lg"><use href="#i-sun"/></svg></div><h3>Étude du site et ombrages</h3><p>Orientation, inclinaison, surface disponible, masques lointains et proches, données d'irradiation.</p></div>
+      <div class="card step reveal reveal-delay-2"><div class="card-icon"><svg class="icon icon-lg"><use href="#i-panel"/></svg></div><h3>Dimensionnement</h3><p>Puissance crête, choix des modules et onduleurs, calcul des chaînes (string sizing), ratio DC/AC.</p></div>
+      <div class="card step reveal reveal-delay-3"><div class="card-icon sun"><svg class="icon icon-lg"><use href="#i-chart"/></svg></div><h3>Simulation PVsyst</h3><p>Production annuelle, ratio de performance, diagramme des pertes, analyse et optimisation.</p></div>
+      <div class="card step reveal"><div class="card-icon"><svg class="icon icon-lg"><use href="#i-drafting"/></svg></div><h3>Schémas électriques</h3><p>Schéma unifilaire, plan de calepinage, cheminement des câbles et sections adaptées aux chutes de tension.</p></div>
+      <div class="card step reveal reveal-delay-1"><div class="card-icon"><svg class="icon icon-lg"><use href="#i-shield"/></svg></div><h3>Protections DC/AC</h3><p>Fusibles, sectionneurs, parafoudres, disjoncteurs, mise à la terre et protection de découplage.</p></div>
+      <div class="card step reveal reveal-delay-2"><div class="card-icon sun"><svg class="icon icon-lg"><use href="#i-target"/></svg></div><h3>Estimation économique</h3><p>Coût d'investissement, économies annuelles, temps de retour sur investissement et coût du kWh produit.</p></div>
+    </div>
+  </div>
+</section>
+
+{# ---------- Simulations ---------- #}
+<section class="section">
+  <div class="container">
+    <div class="section-head">
+      <span class="eyebrow">Résultats</span>
+      <h2>Simulations et résultats commentés</h2>
+      <p>Extraits de simulations PVsyst réalisées dans le cadre de mes études : production estimée, performance et principales pertes.</p>
+    </div>
+    {% if simulations %}
+    <div class="grid grid-3">
+      {% for sim in simulations %}
+      <article class="card sim-card reveal">
+        <div class="sim-img">
+          {% if sim.image %}
+          <a href="{{ sim.image.url }}" data-lightbox="pv" data-full="{{ sim.image.url }}" data-caption="{{ sim.titre }}">
+            <img src="{{ sim.image.url }}" alt="Capture PVsyst : {{ sim.titre }}" loading="lazy">
+          </a>
+          {% else %}
+          <div class="thumb-placeholder cat-photovoltaique" style="position:relative;height:100%"><svg class="icon"><use href="#i-chart"/></svg></div>
+          {% endif %}
+        </div>
+        <div class="sim-body">
+          <div class="tags" style="margin-bottom:.8rem"><span class="tag tag-accent">{{ sim.niveau_tension }}</span><span class="tag">{{ sim.get_type_systeme_display }}</span></div>
+          <h3>{{ sim.titre }}</h3>
+          <div class="sim-metrics">
+            <div><strong>{{ sim.puissance_kwc|floatformat:"-1" }}</strong><span>kWc</span></div>
+            <div><strong>{{ sim.production_kwh|floatformat:"0g" }}</strong><span>kWh/an</span></div>
+            <div><strong>{{ sim.ratio_performance|floatformat:"-1" }} %</strong><span>PR</span></div>
+          </div>
+          {% if sim.productible %}<p class="mono" style="font-size:.85rem">Productible : {{ sim.productible }} kWh/kWc/an</p>{% endif %}
+          {% if sim.pertes %}<p style="font-size:.9rem"><strong>Pertes principales :</strong> {{ sim.pertes }}</p>{% endif %}
+          {% if sim.commentaire %}<p style="font-size:.9rem">{{ sim.commentaire }}</p>{% endif %}
+          {% if sim.projet and sim.projet.publie %}<a class="link-arrow" href="{{ sim.projet.get_absolute_url }}">Voir le projet <svg class="icon"><use href="#i-arrow-right"/></svg></a>{% endif %}
+        </div>
+      </article>
+      {% endfor %}
+    </div>
+    {% else %}
+    <p class="muted">Les simulations seront bientôt publiées.</p>
+    {% endif %}
+  </div>
+</section>
+
+{# ---------- Outils et normes ---------- #}
+<section class="section section-alt">
+  <div class="container">
+    <div class="grid grid-2">
+      <div class="card reveal">
+        <div class="card-icon"><svg class="icon icon-lg"><use href="#i-tools"/></svg></div>
+        <h3>Outils maîtrisés</h3>
+        {% if pv_skills %}
+          {% for s in pv_skills.skills.all %}
+          <div class="skill" data-animate>
+            <div class="skill-row"><span>{{ s.nom }}</span><span class="skill-level">{{ s.niveau_label }}</span></div>
+            <div class="skill-bar"><span style="--level: {{ s.pourcentage }}%"></span></div>
+          </div>
+          {% endfor %}
+        {% else %}
+          <div class="skill-chips"><span class="tag">PVsyst</span><span class="tag">AutoCAD</span><span class="tag">Excel</span></div>
+        {% endif %}
+      </div>
+      <div class="card reveal reveal-delay-1">
+        <div class="card-icon sun"><svg class="icon icon-lg"><use href="#i-book"/></svg></div>
+        <h3>Normes et références</h3>
+        <ul class="check-list">
+          <li>NF C 15-100 : installations électriques basse tension</li>
+          <li>Guide UTE C 15-712-1 : installations photovoltaïques raccordées au réseau</li>
+          <li>UTE C 15-712-2 : installations photovoltaïques autonomes avec stockage</li>
+          <li>NF C 13-100 / 13-200 : postes de livraison et installations HTA</li>
+          <li>Données d'irradiation : Meteonorm, PVGIS</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+{% if pv_projects %}
+<section class="section">
+  <div class="container">
+    <div class="section-head"><span class="eyebrow">Projets</span><h2>Études photovoltaïques</h2></div>
+    <div class="grid grid-3">
+      {% for project in pv_projects %}{% include "partials/project_card.html" %}{% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+{% url 'contact:form' as contact_url %}
+<section class="section" style="padding-top:0">
+  <div class="container">
+    <div class="cta reveal">
+      <span class="eyebrow">Étude solaire</span>
+      <h2>Vous avez un projet photovoltaïque ?</h2>
+      <p>Maison, bâtiment tertiaire ou centrale : décrivez votre besoin et recevez une proposition d'étude adaptée.</p>
+      <div class="hero-actions">
+        <a class="btn btn-accent" href="{{ contact_url }}?objet=devis"><svg class="icon" aria-hidden="true"><use href="#i-sun"/></svg> Demander une étude</a>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

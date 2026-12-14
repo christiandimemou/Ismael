@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% load portfolio %}
+
+{% block title %}Blog et ressources techniques · {{ site.nom }}{% endblock %}
+{% block description %}Articles techniques sur l'électricité du bâtiment et le photovoltaïque : section de câble, choix d'un onduleur, lecture d'une simulation PVsyst.{% endblock %}
+
+{% block content %}
+{% include "partials/page_hero.html" with eyebrow="Ressources" title="Blog technique" subtitle="Notes pratiques et retours d'expérience en électricité du bâtiment et en photovoltaïque." %}
+
+<section class="section">
+  <div class="container">
+    {% if categories %}
+    <div class="cat-tabs" role="group" aria-label="Catégories">
+      <a class="chip-btn {% if not current.categorie %}active{% endif %}" href="{% url 'blog:list' %}">Tous</a>
+      {% for c in categories %}<a class="chip-btn {% if current.categorie == c.slug %}active{% endif %}" href="?categorie={{ c.slug }}">{{ c.nom }}</a>{% endfor %}
+    </div>
+    {% endif %}
+
+    {% if articles %}
+    <div class="grid grid-3">
+      {% for a in articles %}
+      <article class="card card-hover article-card reveal">
+        <div class="project-thumb">
+          {% if a.categorie %}<span class="project-cat">{{ a.categorie.nom }}</span>{% endif %}
+          {% if a.image %}<img src="{{ a.image.url }}" alt="" loading="lazy">{% else %}<div class="thumb-placeholder" aria-hidden="true"><svg class="icon"><use href="#i-book"/></svg></div>{% endif %}
+        </div>
+        <div class="project-body">
+          <div class="article-meta">
+            <span><svg class="icon" style="width:14px;height:14px"><use href="#i-calendar"/></svg>{{ a.date_publication|date:"j M Y" }}</span>
+            <span><svg class="icon" style="width:14px;height:14px"><use href="#i-clock"/></svg>{{ a.temps_lecture }} min</span>
+          </div>
+          <h3 style="margin-top:.6rem"><a href="{{ a.get_absolute_url }}">{{ a.titre }}</a></h3>
+          <p>{{ a.extrait|default:a.contenu|striptags|truncatewords:25 }}</p>
+          <div class="tags">{% for t in a.tags.all %}<span class="tag">#{{ t.nom }}</span>{% endfor %}</div>
+        </div>
+      </article>
+      {% endfor %}
+    </div>
+    {% include "partials/pagination.html" %}
+    {% else %}
+    <div class="empty-state">
+      <svg class="icon" aria-hidden="true"><use href="#i-book"/></svg>
+      <h3>Aucun article pour le moment</h3>
+      <p>Les premiers articles arrivent bientôt.</p>
+    </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

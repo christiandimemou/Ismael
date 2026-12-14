@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% load portfolio %}
+
+{% block title %}Projets : électricité du bâtiment et photovoltaïque · {{ site.nom }}{% endblock %}
+{% block description %}Réalisations de {{ site.nom }} : plans CFO-CFA, notes de calcul, dimensionnements photovoltaïques BT/MT, simulations PVsyst et projets d'automatisme.{% endblock %}
+
+{% block content %}
+{% include "partials/page_hero.html" with eyebrow="Portfolio" title="Projets et réalisations" subtitle="Chaque fiche détaille le contexte, mon rôle exact, la méthode et les résultats, avec plans et documents à l'appui." %}
+
+<section class="section" style="padding-top:0">
+  <div class="container">
+    <form class="filters" id="project-filters" method="get" role="search" aria-label="Filtrer les projets">
+      <div class="field field-search">
+        <label for="f-q">Rechercher</label>
+        <div class="search-wrap">
+          <svg class="icon" aria-hidden="true"><use href="#i-search"/></svg>
+          <input class="input" id="f-q" type="search" name="q" value="{{ current.q }}" placeholder="Mot-clé : éclairage, onduleur, PVsyst…">
+        </div>
+      </div>
+      <div class="field">
+        <label for="f-cat">Catégorie</label>
+        <select class="select" id="f-cat" name="categorie">
+          <option value="">Toutes</option>
+          {% for value, label in categories %}<option value="{{ value }}" {% if current.categorie == value %}selected{% endif %}>{{ label }}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="field">
+        <label for="f-annee">Année</label>
+        <select class="select" id="f-annee" name="annee">
+          <option value="">Toutes</option>
+          {% for y in years %}<option value="{{ y }}" {% if current.annee == y|stringformat:"d" %}selected{% endif %}>{{ y }}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="field">
+        <label for="f-outil">Outil</label>
+        <select class="select" id="f-outil" name="outil">
+          <option value="">Tous</option>
+          {% for t in tools %}<option value="{{ t.nom }}" {% if current.outil == t.nom %}selected{% endif %}>{{ t.nom }}</option>{% endfor %}
+        </select>
+      </div>
+      <noscript><button class="btn btn-primary" type="submit">Filtrer</button></noscript>
+    </form>
+
+    <div class="cat-tabs" role="group" aria-label="Catégories">
+      <a class="chip-btn {% if not current.categorie %}active{% endif %}" href="{% query_replace categorie='' %}">Tous</a>
+      {% for value, label in categories %}
+      <a class="chip-btn {% if current.categorie == value %}active{% endif %}" href="{% query_replace categorie=value %}">{{ label }}</a>
+      {% endfor %}
+    </div>
+
+    <div class="results-info">
+      <span><strong style="color:var(--heading)">{{ paginator.count }}</strong> projet{{ paginator.count|pluralize }} {% if querystring %}sur {{ total }}{% endif %}</span>
+      {% if querystring %}<a class="link-arrow" href="{% url 'projects:list' %}"><svg class="icon"><use href="#i-x"/></svg> Réinitialiser les filtres</a>{% endif %}
+    </div>
+
+    {% if projects %}
+    <div class="grid grid-3">
+      {% for project in projects %}{% include "partials/project_card.html" %}{% endfor %}
+    </div>
+    {% include "partials/pagination.html" %}
+    {% else %}
+    <div class="empty-state">
+      <svg class="icon" aria-hidden="true"><use href="#i-search"/></svg>
+      <h3>Aucun projet ne correspond à votre recherche</h3>
+      <p>Essayez un autre mot-clé ou <a href="{% url 'projects:list' %}">affichez tous les projets</a>.</p>
+    </div>
+    {% endif %}
+  </div>
+</section>
+
+{% include "partials/cta.html" %}
+{% endblock %}

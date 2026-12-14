@@ -1,0 +1,89 @@
+{% load static %}<!DOCTYPE html>
+<html lang="fr" class="no-js">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  {% block meta %}
+  <title>{% block title %}{{ site.nom }} · {{ site.titre_pro }}{% endblock %}</title>
+  <meta name="description" content="{% block description %}{{ site.meta_description|default:site.accroche|default:site.titre_pro|truncatechars:158 }}{% endblock %}">
+  {% endblock %}
+  <link rel="canonical" href="{{ request.scheme }}://{{ request.get_host }}{{ request.path }}">
+  <meta name="theme-color" content="#0b1f3a">
+
+  {# Open Graph / Twitter Card (§11.2) #}
+  <meta property="og:type" content="{% block og_type %}website{% endblock %}">
+  <meta property="og:site_name" content="{{ site.nom }}">
+  <meta property="og:locale" content="fr_FR">
+  <meta property="og:title" content="{% block og_title %}{{ site.nom }} · {{ site.titre_pro }}{% endblock %}">
+  <meta property="og:description" content="{% block og_description %}{{ site.meta_description|default:site.titre_pro|truncatechars:200 }}{% endblock %}">
+  <meta property="og:url" content="{{ request.scheme }}://{{ request.get_host }}{{ request.path }}">
+  {% block og_image %}{% if site.image_partage %}<meta property="og:image" content="{{ request.scheme }}://{{ request.get_host }}{{ site.image_partage.url }}">{% elif site.photo %}<meta property="og:image" content="{{ request.scheme }}://{{ request.get_host }}{{ site.photo.url }}">{% endif %}{% endblock %}
+  <meta name="twitter:card" content="summary_large_image">
+
+  <link rel="icon" href="{% static 'img/favicon.svg' %}" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap">
+  <link rel="stylesheet" href="{% static 'css/main.css' %}">
+  <script src="{% static 'js/theme-init.js' %}"></script>
+  <script src="{% static 'js/main.js' %}" defer></script>
+  {% if site.plausible_domain %}<script defer data-domain="{{ site.plausible_domain }}" src="https://plausible.io/js/script.js"></script>{% endif %}
+
+  {# Données structurées schema.org (§11.2) #}
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Person",
+    "name": "{{ site.nom|escapejs }}",
+    "jobTitle": "{{ site.titre_pro|escapejs }}",
+    "url": "{{ request.scheme }}://{{ request.get_host }}/",
+    {% if site.photo %}"image": "{{ request.scheme }}://{{ request.get_host }}{{ site.photo.url }}",{% endif %}
+    {% if site.email_public %}"email": "mailto:{{ site.email_public|escapejs }}",{% endif %}
+    "address": {"@type": "PostalAddress", "addressLocality": "{{ site.ville|escapejs }}", "addressCountry": "{{ site.pays|escapejs }}"},
+    "knowsAbout": ["Électricité du bâtiment", "CFO-CFA", "NF C 15-100", "Bureau d'études électricité", "Conception photovoltaïque", "PVsyst", "AutoCAD", "Dialux"],
+    "sameAs": [{% if site.linkedin %}"{{ site.linkedin|escapejs }}"{% endif %}{% if site.linkedin and site.github %}, {% endif %}{% if site.github %}"{{ site.github|escapejs }}"{% endif %}]
+  }
+  </script>
+  {% block structured_data %}{% endblock %}
+</head>
+<body class="{% block body_class %}{% endblock %}">
+  <a class="skip-link" href="#contenu">Aller au contenu</a>
+  {% include "partials/icons.html" %}
+  {% include "partials/header.html" %}
+
+  {% if messages %}
+  <div class="messages" role="status" aria-live="polite">
+    {% for message in messages %}
+    <div class="message {{ message.tags }}">
+      <svg class="icon" aria-hidden="true"><use href="#i-{% if message.tags == 'error' %}alert{% else %}check-circle{% endif %}"/></svg>
+      <span>{{ message }}</span>
+      <button type="button" aria-label="Fermer"><svg class="icon"><use href="#i-x"/></svg></button>
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  <main id="contenu" tabindex="-1">
+    {% block content %}{% endblock %}
+  </main>
+
+  {% include "partials/footer.html" %}
+
+  <button class="back-to-top" type="button" aria-label="Revenir en haut de la page">
+    <svg class="icon" aria-hidden="true"><use href="#i-chevron-up"/></svg>
+  </button>
+  {% if site.whatsapp %}
+  <a class="whatsapp-float" href="https://wa.me/{{ site.whatsapp }}" target="_blank" rel="noopener" aria-label="Me contacter sur WhatsApp">
+    <svg class="icon" aria-hidden="true"><use href="#i-whatsapp"/></svg>
+  </a>
+  {% endif %}
+
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Visionneuse d'images" aria-hidden="true">
+    <span class="lb-count"></span>
+    <button class="lb-btn lb-close" type="button" aria-label="Fermer"><svg class="icon"><use href="#i-x"/></svg></button>
+    <button class="lb-btn lb-prev" type="button" aria-label="Image précédente"><svg class="icon"><use href="#i-chevron-left"/></svg></button>
+    <figure><img src="" alt=""><figcaption></figcaption></figure>
+    <button class="lb-btn lb-next" type="button" aria-label="Image suivante"><svg class="icon"><use href="#i-chevron-right"/></svg></button>
+  </div>
+</body>
+</html>

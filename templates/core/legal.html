@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% load portfolio %}
+
+{% block title %}{% if page == "mentions" %}Mentions légales{% else %}Politique de confidentialité{% endif %} · {{ site.nom }}{% endblock %}
+{% block description %}{% if page == "mentions" %}Mentions légales du site portfolio de {{ site.nom }}.{% else %}Politique de confidentialité : données du formulaire de contact, cookies et statistiques.{% endif %}{% endblock %}
+
+{% block content %}
+{% if page == "mentions" %}
+  {% include "partials/page_hero.html" with eyebrow="Informations légales" title="Mentions légales" %}
+{% else %}
+  {% include "partials/page_hero.html" with eyebrow="Vos données" title="Politique de confidentialité" %}
+{% endif %}
+
+<section class="section">
+  <div class="container container-narrow prose">
+    {% if page == "mentions" %}
+      {% if site.mentions_legales %}
+        {{ site.mentions_legales|rich }}
+      {% else %}
+        <h2>Éditeur du site</h2>
+        <p>{{ site.nom }}{% if site.ville %}, {{ site.ville }}{% endif %}{% if site.pays %} ({{ site.pays }}){% endif %}.<br>
+        {% if site.email_public %}Contact : <a href="mailto:{{ site.email_public }}">{{ site.email_public }}</a>{% endif %}</p>
+        <h2>Hébergement</h2>
+        <p>Les informations relatives à l'hébergeur seront précisées lors de la mise en production.</p>
+        <h2>Propriété intellectuelle</h2>
+        <p>L'ensemble des contenus (textes, plans, schémas, captures, photographies) est la propriété de {{ site.nom }}, sauf mention contraire. Toute reproduction sans autorisation est interdite.</p>
+        <p>Les documents techniques présentés sont des extraits anonymisés ou des études personnelles. Aucune donnée confidentielle d'un client ou d'un employeur n'est publiée.</p>
+      {% endif %}
+    {% else %}
+      {% if site.politique_confidentialite %}
+        {{ site.politique_confidentialite|rich }}
+      {% else %}
+        <h2>Données collectées</h2>
+        <p>Le seul traitement de données personnelles réalisé par ce site concerne le formulaire de contact : nom, adresse e-mail, téléphone (facultatif), objet, message et pièce jointe éventuelle.</p>
+        <h2>Finalité</h2>
+        <p>Ces données servent uniquement à répondre à votre demande. Elles ne sont ni revendues, ni cédées à des tiers.</p>
+        <h2>Durée de conservation</h2>
+        <p>Les messages sont conservés au maximum 12 mois après le dernier échange, puis supprimés.</p>
+        <h2>Sécurité</h2>
+        <p>Les échanges sont chiffrés (HTTPS). Votre adresse IP n'est jamais conservée en clair : seule une empreinte irréversible (hachage) est stockée pour limiter le spam.</p>
+        <h2>Cookies et statistiques</h2>
+        <p>Ce site n'utilise aucun cookie publicitaire. Un cookie technique sert à la sécurité des formulaires (CSRF) et votre préférence de thème clair/sombre est enregistrée localement dans votre navigateur. Les éventuelles statistiques de fréquentation sont anonymes et sans cookie.</p>
+        <h2>Vos droits</h2>
+        <p>Vous pouvez demander l'accès, la rectification ou la suppression de vos données à tout moment{% if site.email_public %} en écrivant à <a href="mailto:{{ site.email_public }}">{{ site.email_public }}</a>{% endif %}.</p>
+      {% endif %}
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

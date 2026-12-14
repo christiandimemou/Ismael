@@ -1,0 +1,17 @@
+{% autoescape off %}Nouveau message reçu depuis le portfolio
+=========================================
+
+Nom       : {{ msg.nom }}
+E-mail    : {{ msg.email }}
+Téléphone : {{ msg.telephone|default:"–" }}
+Objet     : {{ msg.get_objet_display }}
+Date      : {{ msg.date|date:"d/m/Y H:i" }}
+Pièce jointe : {% if msg.piece_jointe %}oui{% else %}non{% endif %}
+
+Message :
+{{ msg.message }}
+
+---
+Consulter dans l'administration : {{ admin_url }}
+Répondez directement à cet e-mail pour écrire à l'expéditeur.
+{% endautoescape %}

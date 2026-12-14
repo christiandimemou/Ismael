@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+
+{% block title %}Compétences : électricité, bureau d'études, photovoltaïque · {{ site.nom }}{% endblock %}
+{% block description %}Compétences techniques de {{ site.nom }} : électricité du bâtiment CFO-CFA, NF C 15-100, bureau d'études, dimensionnement photovoltaïque, PVsyst, AutoCAD, Dialux.{% endblock %}
+
+{% block content %}
+{% include "partials/page_hero.html" with eyebrow="Compétences" title="Compétences techniques et outils" subtitle="Des niveaux indiqués honnêtement : certaines compétences sont confirmées sur le terrain, d'autres sont en cours de consolidation." %}
+
+<section class="section">
+  <div class="container">
+    <div class="grid grid-2">
+      {% for cat in categories %}
+      <div class="card skill-group reveal" data-animate>
+        <div class="skill-head">
+          <div class="card-icon {% if cat.slug == 'photovoltaique' %}sun{% endif %}"><svg class="icon icon-lg"><use href="#i-{{ cat.icone }}"/></svg></div>
+          <div><h3>{{ cat.nom }}</h3>{% if cat.description %}<p class="muted">{{ cat.description }}</p>{% endif %}</div>
+        </div>
+        {% for s in cat.skills.all %}
+        <div class="skill">
+          <div class="skill-row"><span>{{ s.nom }}</span><span class="skill-level">{{ s.niveau_label }}</span></div>
+          <div class="skill-bar" role="meter" aria-valuemin="1" aria-valuemax="5" aria-valuenow="{{ s.niveau }}" aria-label="{{ s.nom }} : {{ s.niveau_label }}"><span style="--level: {{ s.pourcentage }}%"></span></div>
+        </div>
+        {% endfor %}
+      </div>
+      {% empty %}
+      <p class="muted">Les compétences seront bientôt renseignées.</p>
+      {% endfor %}
+    </div>
+
+    <div class="card reveal" style="margin-top:2.5rem">
+      <h3 style="display:flex;align-items:center;gap:.6rem"><svg class="icon" style="color:var(--accent-text)"><use href="#i-info"/></svg>Échelle des niveaux</h3>
+      <div class="tags">
+        <span class="tag">1 · Notions</span><span class="tag">2 · En cours d'apprentissage</span><span class="tag">3 · Intermédiaire</span><span class="tag">4 · Avancé</span><span class="tag">5 · Expert</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+{% include "partials/cta.html" with cta_title="Ces compétences correspondent à votre besoin ?" %}
+{% endblock %}

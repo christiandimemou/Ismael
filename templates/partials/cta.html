@@ -1,0 +1,13 @@
+<section class="section">
+  <div class="container">
+    <div class="cta reveal">
+      <span class="eyebrow">Travaillons ensemble</span>
+      <h2>{{ cta_title|default:"Un projet électrique ou photovoltaïque ?" }}</h2>
+      <p>{{ cta_text|default:"Recrutement, mission d'études, dimensionnement d'une installation solaire : parlons de votre besoin. Réponse sous 48 h." }}</p>
+      <div class="hero-actions">
+        <a class="btn btn-accent" href="{% url 'contact:form' %}"><svg class="icon" aria-hidden="true"><use href="#i-send"/></svg> Me contacter</a>
+        {% if site.cv %}<a class="btn btn-ghost-light" href="{% url 'core:cv' %}"><svg class="icon" aria-hidden="true"><use href="#i-download"/></svg> Télécharger mon CV</a>{% endif %}
+      </div>
+    </div>
+  </div>
+</section>

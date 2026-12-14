@@ -151,4 +151,3 @@ Testez régulièrement une restauration (critère de recette n°10).
 - Double authentification (django-otp) et limitation des tentatives de connexion (django-axes)
 - Mini-outils en ligne : section de câble, estimation de production PV
 - Statistiques Plausible : renseigner le domaine dans les paramètres du site
-"# Ismael" 
